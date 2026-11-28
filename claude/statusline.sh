@@ -95,16 +95,15 @@ if [ -f "$TRANSCRIPT" ]; then
         if .type == "assistant" then
           .message.content[]? | select(.type? == "tool_use" and .name == "Skill") | "claude " + .input.skill
         else
-          .message.content | strings |
+          .rowSource as $src | .message.content | strings |
           if startswith("<command-name>/clear</command-name>") then "CLEAR"
+          elif $src == "local" then empty   # built-in command, not a skill
           else
             # Claude Code writes <command-name>/x</command-name> before <command-message>;
             # older clients used the reverse order, so accept both.
             (capture("^<command-name>/?(?<c>[^<]+)</command-name>")?
              // capture("^<command-message>[^<]*</command-message>\\s*<command-name>/?(?<c>[^<]+)</command-name>")?)
-            # Built-ins carry the same markup; skip them by name. Extend as built-ins appear.
-            | select(.c as $n | ["clear","model","compact","plugin","reload-plugins","config","help"] | index($n) | not)
-            | "you " + .c
+            | select(.c) | "you " + .c
           end
         end' 2>/dev/null
     } > "$NEW"
