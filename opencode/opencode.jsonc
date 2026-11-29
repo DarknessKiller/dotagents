@@ -19,5 +19,6 @@
         "compression": "allow-lossy"
       }
     }
-  ]
+  ],
+  "disabled_providers": ["opencode"]
 }
