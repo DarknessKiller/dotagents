@@ -19,8 +19,5 @@
         "compression": "allow-lossy"
       }
     }
-  ],
-  "agent": {
-    "build": { "tools": { "edit": false } }
-  }
+  ]
 }

@@ -159,7 +159,7 @@
     },
     "thinkingSteps": {
       "enabled": true,
-      "mode": "rail"
+      "mode": "tree"
     },
     "workingLine": {
       "enabled": true,

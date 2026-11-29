@@ -10,7 +10,7 @@
     "git:github.com/DarknessKiller/pi-subagents-lite",
     "npm:@narumitw/pi-goal"
   ],
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "system",
   "defaultProvider": "cliproxyapi",
   "defaultModel": "deepseek-v4.1-flash",
@@ -20,10 +20,10 @@
     "-builtin:mcp"
   ],
   "tuiMode": "fullscreen",
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
-    "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.7",
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.3"
+    "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.9",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.11"
   }
 }
