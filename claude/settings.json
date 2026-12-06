@@ -11,8 +11,8 @@
 
   },
   "enabledPlugins": {
-    "ponytail@ponytail": true,
-    "caveman@caveman": true
+    "ponytail@ponytail": false,
+    "caveman@caveman": false
   },
   "extraKnownMarketplaces": {
     "ponytail": {
