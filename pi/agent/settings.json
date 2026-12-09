@@ -23,6 +23,7 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
     "{\"source\":\"npm:pi-cache-optimizer\",\"scope\":\"user\"}": "2.10.12",
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.12"
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.13",
+    "{\"source\":\"git:github.com/DarknessKiller/pi-subagents-lite\",\"scope\":\"user\"}": "1.21.0"
   }
 }
