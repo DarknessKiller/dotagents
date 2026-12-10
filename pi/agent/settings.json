@@ -8,7 +8,8 @@
     "npm:pi-zentui",
     "git:github.com/DarknessKiller/pi-subagents-lite",
     "npm:@narumitw/pi-goal",
-    "npm:pi-tool-repair"
+    "npm:pi-tool-repair",
+    "npm:pi-hashline-edit-pro"
   ],
   "lastChangelogVersion": "1.7.0",
   "theme": "system",
