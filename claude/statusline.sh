@@ -29,6 +29,9 @@ readflag() {
   head -c 64 "$1" | head -n1 | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-'
 }
 
+# Compact badge: emoji, dim name, level. e.g. "🐴 Ponytail ⚡FULL".
+badge() { printf '%s \033[38;5;245m%s\033[0m %s  ' "$1" "$2" "$3"; P=1; }
+
 # --- ponytail badge -------------------------------------------------------
 # Live mode is keyed by sha256(project dir); shared flag is the fallback.
 if enabled "ponytail@ponytail"; then
@@ -38,9 +41,9 @@ if enabled "ponytail@ponytail"; then
     [ -f "$CFG/ponytail-modes/$H" ] && PFLAG="$CFG/ponytail-modes/$H"
   fi
   case "$(readflag "$PFLAG")" in
-    lite)  printf '\033[38;5;108m[PONYTAIL:LITE]\033[0m '; P=1 ;;
-    full)  printf '\033[38;5;108m[PONYTAIL:FULL]\033[0m '; P=1 ;;
-    ultra) printf '\033[38;5;173m[PONYTAIL:ULTRA]\033[0m '; P=1 ;;
+    lite)  badge 🐴 Ponytail 🌿LITE ;;
+    full)  badge 🐴 Ponytail ⚡FULL ;;
+    ultra) badge 🐴 Ponytail 🔥ULTRA ;;
   esac
 fi
 
@@ -50,13 +53,11 @@ if enabled "caveman@caveman"; then
   CFLAG="$CFG/.caveman-active"
   [ -n "$SESSION_ID" ] && [ -f "$CFG/.caveman-sessions/$SESSION_ID.mode" ] \
     && CFLAG="$CFG/.caveman-sessions/$SESSION_ID.mode"
-  # caveman 4.x writes caveman/ultracave/megacave; lite/full/ultra/wenyan* are
-  # legacy values still found in old flag files.
+  # caveman 4.x modes: caveman, ultracave, megacave.
   case "$(readflag "$CFLAG")" in
-    lite)              printf '\033[38;5;172m[CAVEMAN:LITE]\033[0m '; P=1 ;;
-    caveman|full)      printf '\033[38;5;172m[CAVEMAN:FULL]\033[0m '; P=1 ;;
-    ultracave|ultra)   printf '\033[38;5;173m[CAVEMAN:ULTRACAVE]\033[0m '; P=1 ;;
-    megacave|wenyan*)  printf '\033[38;5;172m[CAVEMAN:MEGACAVE]\033[0m '; P=1 ;;
+    caveman)   badge 🪨 Caveman ⚡FULL ;;
+    ultracave) badge 🪨 Caveman ⚡ULTRACAVE ;;
+    megacave)  badge 🪨 Caveman ⚡MEGACAVE ;;
   esac
 fi
 
