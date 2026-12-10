@@ -30,7 +30,9 @@ readflag() {
 }
 
 # Compact badge: emoji, dim name, level. e.g. "🐴 Ponytail ⚡FULL".
-badge() { printf '%s \033[38;5;245m%s\033[0m %s  ' "$1" "$2" "$3"; P=1; }
+D=$'\033[38;5;245m' X=$'\033[0m'
+BADGES=""
+badge() { BADGES+="${BADGES:+ | }$1 $D$2$X $3"; }
 
 # --- ponytail badge -------------------------------------------------------
 # Live mode is keyed by sha256(project dir); shared flag is the fallback.
@@ -60,6 +62,53 @@ if enabled "caveman@caveman"; then
     megacave)  badge 🪨 Caveman ⚡MEGACAVE ;;
   esac
 fi
+
+# --- header rows ---------------------------------------------------------
+#   ~/test                                  Opus 5.5 – high – 6%/190k
+#   🔌 MCP: 4 servers enabled | 🐴 Ponytail ⚡FULL                   ↑15.5k ↓1.2k
+IFS=$'\t' read -r MODEL EFFORT IN_TOK OUT_TOK WIN CWD < <(printf '%s' "$IN" | jq -r '[
+  (.model.display_name // "-"), (.effort.level // "-"),
+  (.context_window.total_input_tokens // 0), (.context_window.total_output_tokens // 0),
+  (.context_window.context_window_size // 0),
+  (.workspace.current_dir // .cwd // "-")] | map(tostring) | @tsv' 2>/dev/null) || true
+int() { case "$1" in ''|*[!0-9]*) echo 0 ;; *) echo "$1" ;; esac; }
+IN_TOK=$(int "${IN_TOK%.*}"); OUT_TOK=$(int "${OUT_TOK%.*}"); WIN=$(int "${WIN%.*}")
+k() { awk -v n="$1" 'BEGIN { if (n < 1000) printf "%d", n; else if (n < 1e6) printf "%.3gk", n/1e3; else printf "%.3gM", n/1e6 }'; }
+
+# Context is measured against the auto-compact threshold, not the full window.
+# ponytail: mirrors env/settings only; the engine's own 1M-model defaults (~400k) aren't modeled.
+CW=${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-$(jq -r '.autoCompactWindow // empty' "$CFG/settings.json" 2>/dev/null)}
+case "$CW" in *[kK]) CW=$(( ${CW%[kK]} * 1000 )) ;; *[mM]) CW=$(( ${CW%[mM]} * 1000000 )) ;; esac
+CW=$(int "$CW"); [ "$CW" -gt 0 ] || CW=$WIN
+[ "$WIN" -gt 0 ] && [ "$CW" -gt "$WIN" ] && CW=$WIN
+PCT=$(int "${CLAUDE_AUTOCOMPACT_PCT_OVERRIDE:-100}")
+[ "$(jq -r '.autoCompactEnabled // true' "$CFG/settings.json" 2>/dev/null)" = false ] && PCT=100
+# Default threshold is the window minus Claude Code's 33k autocompact buffer (/context shows it);
+# CLAUDE_AUTOCOMPACT_PCT_OVERRIDE can only lower it.
+THR=$(( CW * PCT / 100 )); [ "$CW" -gt 33000 ] && [ "$THR" -gt $(( CW - 33000 )) ] && THR=$(( CW - 33000 ))
+USED=0; [ "$THR" -gt 0 ] && USED=$(( IN_TOK * 100 / THR ))
+
+# MCP: user + project servers from ~/.claude.json and .mcp.json, minus disabled ones.
+# ponytail: plugin-bundled servers aren't counted; read plugin .mcp.json files if that matters.
+PD=${PROJECT_DIR:-$CWD}
+MCP=$(jq -r --arg d "$PD" '((.mcpServers // {}) + (.projects[$d].mcpServers // {}) | keys) - (.projects[$d].disabledMcpServers // []) | .[]' "$HOME/.claude.json" 2>/dev/null)
+[ -f "$PD/.mcp.json" ] && MCP+=$'\n'$(jq -r '.mcpServers // {} | keys[]' "$PD/.mcp.json" 2>/dev/null)
+NMCP=$(printf '%s\n' "$MCP" | sed '/^$/d' | sort -u | wc -l)
+
+COLS=${COLUMNS:-80}   # Claude Code sets COLUMNS for the status line command
+[ "$COLS" -gt 20 ] 2>/dev/null || COLS=80
+COLS=$(( COLS - 4 ))   # Claude Code adds 2 columns each side; wider lines get cut with …
+# Visible width: chars + 1 per wide emoji we print. C.UTF-8 so ${#} counts chars, not bytes.
+LC_ALL=C.UTF-8
+vis() { local t w; t=$(printf '%s' "$1" | sed 's/\x1b\[[0-9;]*m//g'); w=${#t}; t=${t//[🐴🪨🔌⚡🌿🔥]/}; echo $(( w + w - ${#t} )); }
+# Left and right halves on one row; right half pushed to the edge.
+lr() { local pad=$(( COLS - $(vis "$1") - $(vis "$2") )); [ "$pad" -ge 2 ] || pad=2; printf '%s%*s%s' "$1" "$pad" '' "$2"; }
+
+MSEG="$MODEL"; [ "$EFFORT" != - ] && MSEG+=" – $EFFORT"; MSEG+=" – ${USED}%"; [ "$THR" -gt 0 ] && MSEG+="/$(k "$THR")"
+lr "$D${CWD/#$HOME/\~}$X" "$MSEG"; printf '\n'
+TOK="↑$(k "$IN_TOK")"; [ "$OUT_TOK" -gt 0 ] && TOK+=" ↓$(k "$OUT_TOK")"
+lr "🔌 MCP: $NMCP servers enabled${BADGES:+ | $BADGES}" "$D$TOK$X"
+P=1
 
 # --- skills used this session (own rows) ---------------------------------
 # Skill tool calls (Claude) and slash commands (you) in this chat, counted.
@@ -116,8 +165,6 @@ if [ -f "$TRANSCRIPT" ]; then
   EVENTS=$(tail -n +2 "$EV" 2>/dev/null | awk '/^CLEAR$/{n=0; next} {l[++n]=$0} END{for(i=1;i<=n;i++) print l[i]}')
   CLAUDE=$(printf '%s\n' "$EVENTS" | sed -n 's/^claude //p' | counted)
   TYPED=$(printf '%s\n' "$EVENTS" | sed -n 's/^you //p' | counted)
-  COLS=${COLUMNS:-80}   # Claude Code sets COLUMNS for the status line command
-  [ "$COLS" -gt 20 ] 2>/dev/null || COLS=80
   # label, list: own row(s). Label column fixed, items wrap under the first item.
   # Width counts visible text only; colour is added after.
   NROWS=0
