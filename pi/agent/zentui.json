@@ -79,7 +79,7 @@
             "context": false,
             "tokens": true,
             "cost": false,
-            "sessionDuration": true,
+            "sessionDuration": false,
             "username": false,
             "time": false,
             "os": false,
